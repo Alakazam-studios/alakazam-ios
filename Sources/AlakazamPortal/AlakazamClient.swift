@@ -12,7 +12,9 @@ import Foundation
 ///
 /// Start with an `sk_test_…` key — it runs a free, mocked sandbox (responses carry `mock: true`).
 /// Docs: https://docs.alakazam.gg
-public final class AlakazamClient {
+///
+/// Immutable + thread-safe (`Sendable`): all stored state is `let` and `URLSession` is thread-safe.
+public final class AlakazamClient: Sendable {
     /// Default API base — `https://api.alakazam.gg`.
     public static let defaultBaseUrl = AlakazamAuth.defaultBaseUrl
 
@@ -31,6 +33,10 @@ public final class AlakazamClient {
         self.baseUrl = b.hasSuffix("/") ? String(b.dropLast()) : b
         self.urlSession = urlSession
     }
+
+    /// Whether a secret key is available (prototype mode) — i.e. this client can mint session
+    /// tokens itself. `false` in a shipped app, which must be handed a backend-minted token.
+    public var hasSecretKey: Bool { secretKey != nil }
 
     // ── Worlds (secret key) ─────────────────────────────────────────────────
 

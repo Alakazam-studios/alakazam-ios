@@ -30,7 +30,7 @@ public enum AlakazamAuth {
 
     /// The stored secret key, or `nil` if none is set.
     public static func getApiKey() -> String? {
-        var query: [String: Any] = [
+        let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
             kSecAttrAccount as String: keychainAccount,
@@ -39,7 +39,6 @@ public enum AlakazamAuth {
         ]
         var item: CFTypeRef?
         let status = withUnsafeMutablePointer(to: &item) { SecItemCopyMatching(query as CFDictionary, $0) }
-        query.removeAll()
         guard status == errSecSuccess,
               let data = item as? Data,
               let key = String(data: data, encoding: .utf8),
@@ -61,7 +60,8 @@ public enum AlakazamAuth {
         SecItemDelete(base as CFDictionary)
         var add = base
         add[kSecValueData as String] = Data(apiKey.utf8)
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        // Device-only: an encrypted device backup can't restore a live `sk_` key onto another device.
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
     }
 

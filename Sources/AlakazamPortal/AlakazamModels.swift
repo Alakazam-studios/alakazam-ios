@@ -5,7 +5,7 @@ import Foundation
 // optional so a partial or TEST-mode ("mock":true) response never fails to decode.
 
 /// Result of creating or importing a world (`POST /v1/worlds`).
-public struct WorldResult: Codable, Equatable {
+public struct WorldResult: Codable, Equatable, Sendable {
     public var worldId: String?
     public var slug: String?
     /// Whether the kernel author landed clean (create branch).
@@ -19,7 +19,7 @@ public struct WorldResult: Codable, Equatable {
 }
 
 /// Result of creating a character (`POST /v1/characters`).
-public struct CharacterResult: Codable, Equatable {
+public struct CharacterResult: Codable, Equatable, Sendable {
     public var id: String?
     public var slug: String?
     public var kind: String?
@@ -29,12 +29,13 @@ public struct CharacterResult: Codable, Equatable {
 }
 
 /// Result of forking a world (`POST /v1/worlds/{id}/forks`).
-public struct ForkResult: Codable, Equatable {
+public struct ForkResult: Codable, Equatable, Sendable {
     public var worldId: String?
+    public var schemaVersion: String?
 }
 
 /// A minted runtime session token (`POST /v1/sessions/token`).
-public struct SessionToken: Codable, Equatable {
+public struct SessionToken: Codable, Equatable, Sendable {
     /// The short-lived signed token the runtime (embed/character) calls authorize with.
     public var token: String?
     /// Seconds until the token expires.
@@ -45,7 +46,7 @@ public struct SessionToken: Codable, Equatable {
 }
 
 /// The runtime connect token + world (`POST /v1/sessions/connect`).
-public struct ConnectResult: Codable, Equatable {
+public struct ConnectResult: Codable, Equatable, Sendable {
     public var worldId: String?
     public var reactorJwt: String?
     public var expiresIn: Int?
@@ -57,21 +58,21 @@ public struct ConnectResult: Codable, Equatable {
 }
 
 /// A fresh runtime connect token for a live session (`POST /v1/sessions/refresh`).
-public struct RefreshResult: Codable, Equatable {
+public struct RefreshResult: Codable, Equatable, Sendable {
     public var reactorJwt: String?
     public var expiresIn: Int?
     public var expiresAt: Int?
 }
 
 /// The settlement of a closed session (`POST /v1/sessions/end`).
-public struct EndResult: Codable, Equatable {
+public struct EndResult: Codable, Equatable, Sendable {
     public var ok: Bool?
     /// The actual GPU-seconds recorded for the session.
     public var seconds: Int?
 }
 
 /// One character turn (`POST /v1/characters/{id}/say`).
-public struct SayResult: Codable, Equatable {
+public struct SayResult: Codable, Equatable, Sendable {
     /// What the character says aloud.
     public var reply: String?
     /// The stance id it moved to.
@@ -86,7 +87,7 @@ public struct SayResult: Codable, Equatable {
 }
 
 /// A `show_image` picture (`POST /v1/characters/{id}/image`).
-public struct ImageResult: Codable, Equatable {
+public struct ImageResult: Codable, Equatable, Sendable {
     /// A `data:…` URI when generated, or an image URL for the base image.
     public var src: String?
     public var generated: Bool?
@@ -96,7 +97,7 @@ public struct ImageResult: Codable, Equatable {
 }
 
 /// Today's usage vs your daily caps (`GET /v1/usage`).
-public struct UsageSnapshot: Codable, Equatable {
+public struct UsageSnapshot: Codable, Equatable, Sendable {
     /// The UTC day these counters cover, e.g. "2026-06-28".
     public var day: String?
     /// Units used today, keyed by kind (generation, session, say, tts, image, …).
@@ -120,7 +121,7 @@ public struct UsageSnapshot: Codable, Equatable {
 /// `listWorlds`, `listCharacters`, `editWorld`) and for open-ended object fields
 /// (`SayResult.action`, `SayResult.affect`, `ConnectResult.world`) so the SDK never
 /// needs to model the full SMWorld graph. Navigate it with the subscripts + typed accessors.
-public enum JSONValue: Codable, Equatable {
+public enum JSONValue: Codable, Equatable, Sendable {
     case null
     case bool(Bool)
     case number(Double)
